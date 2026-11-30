@@ -12,6 +12,8 @@
  *           Markdown と TOML に、正本を持つリポジトリの verification/check_text.js の CONJUGATION の形が無い（ハブの置き方だけ）。
  *   --only <名> を付けると、そのリポジトリだけを走査する（横断の検査を回さないリポジトリ）。
  *   つながり Markdown のリンクが、そのリポジトリの追跡しているファイルかディレクトリを指す。
+ *           目録の欄に pages（{ 頁の元のディレクトリ: 配る頁のディレクトリ }）があれば、元のディレクトリの Markdown のリンクは、
+ *           組み上がった頁の置き場から読む（元の Markdown は頁に組まれ、リンクは配る頁のあいだで張られるため）。
  *           https://github.com/<持ち主>/<名>/blob/main/… と tree/main/… は、目録にあるリポジトリのファイルを指す。
  *
  * 落ちたものは、ファイルと行の番号を添えて並べる。メールアドレスそのものは出さない（どのファイルの何行目かだけ）。 */
@@ -95,6 +97,15 @@ function linksOf(text) {
   return out;
 }
 
+/* リンクを読む場所。pages の元のディレクトリにある Markdown は、配る頁のディレクトリから読む。 */
+function pageOf(ctx, r, f) {
+  const dir = path.posix.dirname(f);
+  for (const [from, to] of Object.entries((ctx.pages || {})[r] || {})) {
+    if (dir === from || dir.startsWith(from + '/')) return { dir: to + dir.slice(from.length), root: to };
+  }
+  return { dir, root: '' };
+}
+
 function check(root, ctx) {
   const bad = { 写し: [], 走査: [], つながり: [] };
   const n = { 写し: 0, ファイル: 0, リンク: 0 };
@@ -172,7 +183,8 @@ function check(root, ctx) {
         target = target.replace(/[?#].*$/, '');
         let p;
         try { p = decodeURIComponent(target); } catch (e) { bad.つながり.push(r + '/' + f + ':' + k + '：読めない行き先'); continue; }
-        const joined = p.startsWith('/') ? p.slice(1) : path.posix.join(path.posix.dirname(f), p);
+        const page = pageOf(ctx, r, f);
+        const joined = p.startsWith('/') ? path.posix.join(page.root, p.slice(1)) : path.posix.join(page.dir, p);
         const norm = path.posix.normalize(joined).replace(/\/$/, '');
         if (norm === '.' || norm === '') continue;
         if (norm.startsWith('../') || norm === '..') { bad.つながり.push(r + '/' + f + ':' + k + '：リポジトリの外を指す ' + raw); continue; }
@@ -206,8 +218,9 @@ function context(loaded, me, root) {
     if (!x.why || !Array.isArray(x.allowed) || !x.allowed.every((h) => /^[0-9a-f]{64}$/.test(h))) lib.fail(r + ' の mail の欄');
     hashes[r] = new Set(x.allowed);
   }
+  const pages = Object.fromEntries(repos.filter((r) => m.repos[r].pages).map((r) => [r, m.repos[r].pages]));
   return {
-    owner: m.owner, repos, mail, conj, hashes, conjFile: [E, m.common.textRules],
+    owner: m.owner, repos, mail, conj, hashes, pages, conjFile: [E, m.common.textRules],
     skipMail: [E + '/' + m.common.mailRules],
     copies: { entrance: E, paths: m.common.copies, listed: Object.fromEntries(repos.map((r) => [r, m.repos[r].copies || []])) },
   };
