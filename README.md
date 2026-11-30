@@ -6,7 +6,7 @@
 仕組みは、GitHub Actions の再利用のワークフロー [shared-check.yml](./.github/workflows/shared-check.yml) です。
 目録で caller が hub の欄のリポジトリは、push と PR のたびに、このワークフローをコミットの値で固めて呼びます。
 読むリポジトリと、各リポジトリで回す検査の手順は、目録の [repos.json](./repos.json) にあります。
-いま目録にあるのは、運営者の 15 のリポジトリと、このリポジトリ自身です。
+いま目録にあるのは、運営者の 16 のリポジトリと、このリポジトリ自身です。
 サイトは持ちません。
 保存版は Zenodo にあります。
 最初の版の DOI は [`10.5281/zenodo.24382351`](https://doi.org/10.5281/zenodo.24382351) です。
