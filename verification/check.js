@@ -299,11 +299,16 @@ check('目録の形', (s) => {
     if (!lib.NAME.test(n)) bad.push(n + '：名の形');
     if (!['hub', 'self', 'self-contained'].includes(e.caller)) bad.push(n + '：caller ' + e.caller);
     const keys = Object.keys(e);
-    if (keys.some((k) => !['caller', 'cross', 'copies', 'mail', 'jobs', 'not_carried'].includes(k)) || !['caller', 'cross', 'copies', 'jobs', 'not_carried'].every((k) => keys.includes(k))) bad.push(n + '：欄の鍵');
+    if (keys.some((k) => !['caller', 'cross', 'copies', 'mail', 'pages', 'jobs', 'not_carried'].includes(k)) || !['caller', 'cross', 'copies', 'jobs', 'not_carried'].every((k) => keys.includes(k))) bad.push(n + '：欄の鍵');
     if (typeof e.cross !== 'boolean') bad.push(n + '：cross が true か false でない');
     if (e.caller === 'self-contained' && e.cross !== false) bad.push(n + '：写しで動く欄の cross が false でない');
     if (e.caller === 'self' && e.cross !== true) bad.push(n + '：ハブ自身の cross が true でない');
     if (!Array.isArray(e.copies) || e.copies.some((c) => !(m.common.copies || []).includes(c))) bad.push(n + '：copies が common.copies の外');
+    if (e.pages !== undefined) {
+      const DIR = /^[a-z0-9][a-z0-9_-]*$/;
+      const pg = Object.entries(e.pages && typeof e.pages === 'object' && !Array.isArray(e.pages) ? e.pages : {});
+      if (!pg.length || pg.some(([a, b]) => !DIR.test(a) || typeof b !== 'string' || !DIR.test(b) || a === b)) bad.push(n + '：pages');
+    }
     if (e.mail && (!e.mail.why || !Array.isArray(e.mail.allowed) || !e.mail.allowed.length || e.mail.allowed.some((h) => !/^[0-9a-f]{64}$/.test(h)))) bad.push(n + '：mail');
     const ids = new Set();
     for (const j of e.jobs || []) {
@@ -570,6 +575,17 @@ check('道具の振る舞い', (s) => {
     const onlyE = common.check(root, Object.assign({}, ctx, { scan: ['e'] }));
     if (onlyE.bad.走査.length || onlyE.bad.つながり.length) bad.push('common：--only の欄のほかのリポジトリまで走査する');
     if (common.check(root, Object.assign({}, ctx, { scan: ['a'] })).bad.つながり.length !== 2) bad.push('common：--only の欄のリンクが、ほかのリポジトリのファイルを読まない');
+    /* pages：頁の元の Markdown のリンクを、配る頁の置き場から読む。 */
+    fs.mkdirSync(path.join(root, 'a', 'src'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'a', 'site'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'a', 'src', 'p.md'), '[t](terms.html) [u](gone.html) [v](/terms.html)\n');
+    fs.writeFileSync(path.join(root, 'a', 'site', 'terms.html'), 'x\n');
+    execFileSync('git', ['add', '-A'], { cwd: path.join(root, 'a') });
+    const allWith = common.check(root, Object.assign({}, ctx, { pages: { a: { src: 'site' } } })).bad.つながり, allWithout = common.check(root, ctx).bad.つながり;
+    const pg = (v) => v.filter((x) => /a\/src\/p\.md/.test(x));
+    const withPages = pg(allWith), without = pg(allWithout);
+    const rest = (v) => v.filter((x) => !/a\/src\/p\.md/.test(x)).join('\n');
+    if (withPages.length !== 1 || !/gone\.html/.test(withPages[0]) || without.length !== 3 || rest(allWith) !== rest(allWithout)) bad.push('common：pages の置き場からリンクを読まないか、元のディレクトリの外まで読み替える');
     fs.writeFileSync(path.join(root, 'a', 'S.md'), 'other\n');
     if (common.check(root, ctx).bad.写し.length !== 1) bad.push('common：違う写しを通す');
   } catch (x) {
@@ -861,6 +877,8 @@ brk('目録の形', 'ハブを呼ぶ欄に兄弟をすべて取る手順を足�
 brk('目録の形', 'not_carried の理由を空にする', editJSON('repos.json', (m) => { const k = Object.keys(m.repos['sophaxis'].not_carried)[0]; m.repos['sophaxis'].not_carried[k].why = ''; }));
 brk('目録の形', 'copies に正本の外の道を足す', editJSON('repos.json', (m) => { m.repos['trinity-operator'].copies.push('README.md'); }));
 brk('目録の形', 'runner を知らない値にする', editJSON('repos.json', (m) => { m.repos['trinity-infinity'].jobs[0].runner = 'windows-latest'; }));
+brk('目録の形', 'pages の行き先で上へ出る', editJSON('repos.json', (m) => { const n = Object.keys(m.repos).find((x) => m.repos[x].pages); const k = Object.keys(m.repos[n].pages)[0]; m.repos[n].pages[k] = '../x'; }));
+brk('目録の形', 'pages を空にする', editJSON('repos.json', (m) => { const n = Object.keys(m.repos).find((x) => m.repos[x].pages); m.repos[n].pages = {}; }));
 brk('目録の形', '隣の道で上へ出る', editJSON('repos.json', (m) => { const st = m.repos['trinity-operator'].jobs[0].steps.find((x) => x.sibling); st.path = '../x'; }));
 brk('目録と各リポジトリの CI', '手順を一つ変える', editJSON('repos.json', (m) => { m.repos['errata-check'].jobs.find((j) => j.id.startsWith('verify.yml/verify/')).steps[1].run = 'python3 tests/check_tool.py --quick'; }));
 brk('目録と各リポジトリの CI', '手順を一つ外す', editJSON('repos.json', (m) => { m.repos['cpsbvbng26-dotcom'].jobs.find((j) => j.id === 'verify.yml/keyboard').steps.pop(); }));
@@ -918,7 +936,7 @@ brk('書き方', 'である調で書く', edit('docs/decisions.md', 'マージ�
 brk('書き方', '一行に二つの文', edit('README.md', '入力も鍵も渡しません。\n', '入力も鍵も渡しません。鍵は要りません。\n'));
 brk('書き方', 'ダッシュを重ねる', edit('docs/decisions.md', 'マージはマージコミットで行います。', 'マージは——いつも——マージコミットで行います。'));
 brk('書き方', '英語で二人称を使う', edit('README.en.md', 'No inputs and no secrets are passed.', 'You pass no inputs and no secrets.'));
-brk('散文の数', 'リポジトリの数を変える', edit('README.md', '運営者の 15 のリポジトリ', '運営者の 16 のリポジトリ'));
+brk('散文の数', 'リポジトリの数を変える', edit('README.md', '運営者の 16 のリポジトリ', '運営者の 17 のリポジトリ'));
 brk('散文の数', '回すやり方の数を変える', edit('README.en.md', 'the hub runs 5.', 'the hub runs 6.'));
 brk('散文の数', '表に無い数を書く', edit('docs/decisions.md', 'マージはマージコミットで行います。', 'マージは 3 回目からマージコミットで行います。'));
 brk('散文の数', 'やり方の表の一行を変える', edit('README.md', '| 4 | 元の資料と差分を読み直す |', '| 4 | 元の資料を読み直す |'));
@@ -960,6 +978,8 @@ brk('散文の数', '語の数を変える', edit('README.md', 'ワークフロ�
 brk('散文の数', '英語の語の数を変える', edit('README.en.md', 'The workflow has three jobs.', 'The workflow has four jobs.'));
 brk('散文の数', '表に無い語の数を書く', edit('docs/decisions.md', 'マージはマージコミットで行います。', 'マージは五つの枝からマージコミットで行います。'));
 brk('散文の数', '外した数を変える', edit('docs/decisions.md', '宛先ではないものを二つ外しました。', '宛先ではないものを三つ外しました。'));
+brk('道具の振る舞い', 'common が pages を見ない', edit('tools/common.js', 'for (const [from, to] of Object.entries((ctx.pages || {})[r] || {})) {', 'for (const [from, to] of Object.entries({})) {'));
+brk('道具の振る舞い', 'common が pages の外の Markdown も頁の置き場から読む', edit('tools/common.js', "if (dir === from || dir.startsWith(from + '/'))", 'if (true)'));
 brk('道具の振る舞い', 'common が --only を見ない', edit('tools/common.js', 'for (const r of ctx.scan || ctx.repos) {', 'for (const r of ctx.repos) {'));
 brk('道具の振る舞い', 'plan が cross をいつも true にする', edit('tools/plan.js', "loaded.mode === 'hub' && e.cross === true", "loaded.mode === 'hub'"));
 brk('Dependabot', 'GitHub Actions を見なくする', edit('.github/dependabot.yml', 'package-ecosystem: github-actions', 'package-ecosystem: npm'));
