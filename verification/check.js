@@ -34,8 +34,8 @@ const COPIES_JSON = 'verification/copies.json';
 const MAX_MINUTES = 60;
 const EVENT_REF = '${{ github.event.pull_request.head.sha || github.sha }}';
 const GROUP = { group: "${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}", 'cancel-in-progress': "${{ github.event_name == 'pull_request' }}" };
-/* 決めごと 16〜18 の文（cpsbvbng26-dotcom の枝 claude/rule18-ten-1119、コミット 1065e7f の CLAUDE.md）の SHA-256。 */
-const RULES_16_18 = 'f2abdefb941312298a1081e1b4f7fefa6a337204144d029de170c56d7cb7d9ac';
+/* 決めごと 16〜18 の文（cpsbvbng26-dotcom の CLAUDE.md。2026-11-30 に決めごと 17 を「他人の書いたものを言語モデルに渡さない」に書き換えた版）の SHA-256。 */
+const RULES_16_18 = 'a9c5e0084e23e5c9c5530e3dec0cbead10fcd054eb1fbf06fb5e6ea5c88744de';
 
 const sha256 = (x) => crypto.createHash('sha256').update(x).digest('hex');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
