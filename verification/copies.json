@@ -5,9 +5,9 @@
     "SECURITY.md は写しにしない。このリポジトリのものを置く（docs/decisions.md「SECURITY.md を写しにしない」）。"
   ],
   "正本": "cpsbvbng26-dotcom",
-  "写した正本のコミット": "91f152c3225f890589c66a1091f8c2d0a3ee7bc9",
+  "写した正本のコミット": "dd2150095a71d8cd5a0e1e539e7c8829ee6b2ddf",
   "写し": {
-    ".github/ISSUE_TEMPLATE/error-report.yml": "804c65aaf92d2032cd63d9bd36cc5bd4cbaf7edf97de74faf8bdb76f03a04c96",
+    ".github/ISSUE_TEMPLATE/error-report.yml": "a2ea5cb043c2784103437f1a7a4bb54911313af48d08b7a20987102bc9410dd3",
     ".github/checked-intake/verify.js": "640a886749427c3a92ddde825ad93b9f616541b14c47ca1f49a3adcf3cb1ab8c",
     ".github/workflows/checked-intake.yml": "66a93337e8a56c3ab35a4045764fe54350b165ba97c0139ce5d9ed6b9f669a5d",
     ".github/workflows/empty-issue.yml": "8a5ce275946c4e9258d2775be2cccd0ee39d8c54bf16baf97885a1aef4d3b072"
