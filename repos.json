@@ -4,7 +4,8 @@
     "jobs は、各リポジトリの CI のワークフローのうち、push か pull_request で起きる仕事の手順を写したものである。verification/check.js が、各リポジトリの main のワークフローと一つずつ照らす。",
     "not_carried は、写さない仕事と、その理由（kind）である。kind のうち network と common はここで決めたもので、ほかは検査がワークフローから読んで確かめる。",
     "caller は、ハブを呼ぶもの（hub）、ハブを呼ばず同じワークフローの写しで動くもの（self-contained）、ハブ自身（self）のどれか。",
-    "cross は、横断の検査（正本を持つリポジトリの check_all.js と check_ecosystem.js）を、そのリポジトリの検査の一部として回すか。true は、正本を持つリポジトリの verification/ecosystem.json の「共通の決めごと」の十と、ハブ自身だけ。false のリポジトリでは、自分の写し・宛先・つながりだけを見る。理由は docs/decisions.md にある。"
+    "cross は、横断の検査（正本を持つリポジトリの check_all.js と check_ecosystem.js）を、そのリポジトリの検査の一部として回すか。true は、正本を持つリポジトリの verification/ecosystem.json の「共通の決めごと」の十と、ハブ自身だけ。false のリポジトリでは、自分の写し・宛先・つながりだけを見る。理由は docs/decisions.md にある。",
+    "pages は、頁の元の Markdown のディレクトリと、組み上がった頁を配るディレクトリの組である。tools/common.js は、元のディレクトリの Markdown のリンクを、配る頁のディレクトリから読む。"
   ],
   "version": "v1",
   "owner": "cpsbvbng26-dotcom",
@@ -281,6 +282,10 @@
         "checked-intake.yml/intake": {
           "kind": "condition",
           "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        },
+        "draft-pdf.yml/paper": {
+          "kind": "uses",
+          "why": "ほかのアクション（openjournals-draft-action）で論文の PDF を組む"
         }
       }
     },
@@ -313,7 +318,7 @@
           "runner": "ubuntu-latest",
           "python": "3.11",
           "node": null,
-          "fetch-depth": "1",
+          "fetch-depth": "0",
           "workdir": null,
           "steps": [
             {
@@ -341,7 +346,7 @@
           "runner": "ubuntu-latest",
           "python": "3.12",
           "node": null,
-          "fetch-depth": "1",
+          "fetch-depth": "0",
           "workdir": null,
           "steps": [
             {
@@ -369,7 +374,7 @@
           "runner": "ubuntu-latest",
           "python": "3.13",
           "node": null,
-          "fetch-depth": "1",
+          "fetch-depth": "0",
           "workdir": null,
           "steps": [
             {
@@ -405,6 +410,10 @@
         "verify.yml/action": {
           "kind": "action",
           "why": "このリポジトリの Action を uses: ./ で使う"
+        },
+        "paper.yml/draft": {
+          "kind": "uses",
+          "why": "ほかのアクション（actions/upload-artifact）で組んだ PDF を残す"
         }
       }
     },
@@ -500,37 +509,6 @@
           ]
         },
         {
-          "id": "verify.yml/text-and-numbers",
-          "runner": "ubuntu-latest",
-          "python": "3.11",
-          "node": null,
-          "fetch-depth": "1",
-          "workdir": null,
-          "steps": [
-            {
-              "run": "python -m pip install -r requirements.txt"
-            },
-            {
-              "run": "python verification/check_text.py"
-            },
-            {
-              "run": "python verification/check_text.py --break"
-            },
-            {
-              "run": "python verification/check_numbers.py"
-            },
-            {
-              "run": "python verification/check_numbers.py --break"
-            },
-            {
-              "run": "python verification/check_copies.py"
-            },
-            {
-              "run": "python verification/check_copies.py --break"
-            }
-          ]
-        },
-        {
           "id": "verify.yml/continuity",
           "runner": "ubuntu-latest",
           "python": "3.11",
@@ -551,6 +529,28 @@
               "run": "python verification/check_numbers_continuity.py --break"
             }
           ]
+        },
+        {
+          "id": "verify.yml/figshare",
+          "runner": "ubuntu-24.04",
+          "python": "3.11",
+          "node": null,
+          "fetch-depth": "0",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-pictures texlive-fonts-recommended lmodern poppler-utils"
+            },
+            {
+              "run": "python -m pip install -r requirements.txt"
+            },
+            {
+              "run": "python verification/check_figshare.py --rebuild"
+            },
+            {
+              "run": "python verification/check_figshare.py --break"
+            }
+          ]
         }
       ],
       "not_carried": {
@@ -561,6 +561,10 @@
         "checked-intake.yml/test": {
           "kind": "condition",
           "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        },
+        "verify.yml/text-and-numbers": {
+          "kind": "checkout",
+          "why": "checkout が fetch-tags を持つ（タグを読む検査で、写しの checkout では揃わない）"
         }
       }
     },
@@ -777,6 +781,83 @@
         "statutes.yml/watch": {
           "kind": "condition",
           "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        },
+        "indexnow.yml/indexnow": {
+          "kind": "expression",
+          "why": "出来事か鍵の値を式（${{ }}）で読む"
+        }
+      }
+    },
+    "quiet-wizard": {
+      "caller": "self-contained",
+      "cross": false,
+      "copies": [],
+      "mail": {
+        "allowed": [
+          "698f7f83ccd4c993a54236a1c0a6f8e209a4d5d9980a2dbf4faf2bddb4140139"
+        ],
+        "why": "検査が作る使い捨てのリポジトリのコミットの宛先（.invalid の名で、どこにも届かない）"
+      },
+      "pages": {
+        "src": "site"
+      },
+      "jobs": [
+        {
+          "id": "check.yml/check",
+          "runner": "ubuntu-latest",
+          "python": null,
+          "node": "22",
+          "fetch-depth": "1",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "node verification/check.js"
+            },
+            {
+              "run": "node intake/entry.js --self-test"
+            }
+          ]
+        },
+        {
+          "id": "check.yml/browser",
+          "runner": "ubuntu-24.04",
+          "python": null,
+          "node": "22",
+          "fetch-depth": "1",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "npm install -g playwright@1.56.1\nnpx playwright install --with-deps chromium"
+            },
+            {
+              "run": "NODE_PATH=\"$(npm root -g)\" node verification/check_browser.js"
+            },
+            {
+              "run": "NODE_PATH=\"$(npm root -g)\" node verification/check_browser.js --break"
+            }
+          ]
+        }
+      ],
+      "not_carried": {
+        "entry.yml/test": {
+          "kind": "condition",
+          "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        },
+        "entry.yml/labels": {
+          "kind": "condition",
+          "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        },
+        "entry.yml/intake": {
+          "kind": "condition",
+          "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        },
+        "indexnow.yml/indexnow": {
+          "kind": "expression",
+          "why": "出来事か鍵の値を式（${{ }}）で読む"
+        },
+        "live.yml/live": {
+          "kind": "network",
+          "why": "GitHub の外（配っているサイト）に出る"
         }
       }
     },
@@ -971,11 +1052,14 @@
           "runner": "ubuntu-latest",
           "python": null,
           "node": "22",
-          "fetch-depth": "1",
+          "fetch-depth": "0",
           "workdir": null,
           "steps": [
             {
               "run": "node verification/check_text.js"
+            },
+            {
+              "run": "node verification/check_design.js"
             }
           ]
         }
@@ -1237,6 +1321,10 @@
           "why": "自分を checkout しないか、複数の場所に checkout する"
         },
         "live.yml/live": {
+          "kind": "expression",
+          "why": "出来事か鍵の値を式（${{ }}）で読む"
+        },
+        "indexnow.yml/indexnow": {
           "kind": "expression",
           "why": "出来事か鍵の値を式（${{ }}）で読む"
         }
