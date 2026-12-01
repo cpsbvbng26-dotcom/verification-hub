@@ -1165,6 +1165,74 @@
         }
       }
     },
+    "tenki-kenri-ryu": {
+      "caller": "self-contained",
+      "cross": false,
+      "copies": [
+        "SECURITY.md",
+        ".github/ISSUE_TEMPLATE/error-report.yml",
+        ".github/checked-intake/verify.js",
+        ".github/workflows/checked-intake.yml",
+        ".github/workflows/empty-issue.yml"
+      ],
+      "pages": {
+        "src": "site"
+      },
+      "jobs": [
+        {
+          "id": "check.yml/check",
+          "runner": "ubuntu-latest",
+          "python": null,
+          "node": "22",
+          "fetch-depth": "1",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "node verification/check.js"
+            },
+            {
+              "run": "node verification/check.js --break"
+            },
+            {
+              "run": "node verification/check.js --online"
+            }
+          ]
+        },
+        {
+          "id": "check.yml/browser",
+          "runner": "ubuntu-24.04",
+          "python": null,
+          "node": "22",
+          "fetch-depth": "1",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "npm install -g playwright@1.56.1\nnpx playwright install --with-deps chromium"
+            },
+            {
+              "run": "NODE_PATH=\"$(npm root -g)\" node verification/check_browser.js"
+            },
+            {
+              "run": "NODE_PATH=\"$(npm root -g)\" node verification/check_browser.js --break"
+            }
+          ]
+        }
+      ],
+      "not_carried": {
+        "checked-intake.yml/test": {
+          "kind": "condition",
+          "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        },
+        "checked-intake.yml/intake": {
+          "kind": "condition",
+          "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        },
+        "indexnow.yml/indexnow": {
+          "kind": "expression",
+          "why": "出来事か鍵の値を式（${{ }}）で読む"
+        }
+      }
+    },
     "trinity-ii-game": {
       "caller": "hub",
       "cross": false,

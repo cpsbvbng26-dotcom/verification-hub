@@ -936,7 +936,7 @@ brk('書き方', 'である調で書く', edit('docs/decisions.md', 'マージ�
 brk('書き方', '一行に二つの文', edit('README.md', '入力も鍵も渡しません。\n', '入力も鍵も渡しません。鍵は要りません。\n'));
 brk('書き方', 'ダッシュを重ねる', edit('docs/decisions.md', 'マージはマージコミットで行います。', 'マージは——いつも——マージコミットで行います。'));
 brk('書き方', '英語で二人称を使う', edit('README.en.md', 'No inputs and no secrets are passed.', 'You pass no inputs and no secrets.'));
-brk('散文の数', 'リポジトリの数を変える', edit('README.md', '運営者の 17 のリポジトリ', '運営者の 18 のリポジトリ'));
+brk('散文の数', 'リポジトリの数を変える', edit('README.md', '運営者の 18 のリポジトリ', '運営者の 19 のリポジトリ'));
 brk('散文の数', '回すやり方の数を変える', edit('README.en.md', 'the hub runs 5.', 'the hub runs 6.'));
 brk('散文の数', '表に無い数を書く', edit('docs/decisions.md', 'マージはマージコミットで行います。', 'マージは 3 回目からマージコミットで行います。'));
 brk('散文の数', 'やり方の表の一行を変える', edit('README.md', '| 4 | 元の資料と差分を読み直す |', '| 4 | 元の資料を読み直す |'));
