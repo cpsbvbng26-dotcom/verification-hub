@@ -6,7 +6,7 @@ This repository holds the checks that the operator's repositories share, and run
 The mechanism is a reusable GitHub Actions workflow, [shared-check.yml](./.github/workflows/shared-check.yml).
 On every push and pull request, each repository whose entry in the list has caller hub calls this workflow, pinned to a commit.
 The repositories it reads, and the check steps it runs in each of them, are listed in [repos.json](./repos.json).
-The list now holds 17 of the operator's repositories, and this repository itself.
+The list now holds 18 of the operator's repositories, and this repository itself.
 There is no site.
 The archive is on Zenodo. The DOI of the first version is [`10.5281/zenodo.24382351`](https://doi.org/10.5281/zenodo.24382351), and the DOI common to all versions is [`10.5281/zenodo.24382350`](https://doi.org/10.5281/zenodo.24382350).
 The hub's own tools use no outside package.
