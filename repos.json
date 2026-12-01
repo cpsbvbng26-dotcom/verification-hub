@@ -1165,6 +1165,143 @@
         }
       }
     },
+    "trinity-ii-game": {
+      "caller": "hub",
+      "cross": false,
+      "copies": [
+        "SECURITY.md",
+        ".github/ISSUE_TEMPLATE/error-report.yml",
+        ".github/checked-intake/verify.js",
+        ".github/workflows/checked-intake.yml",
+        ".github/workflows/empty-issue.yml"
+      ],
+      "jobs": [
+        {
+          "id": "verify.yml/proofs/group=proofs",
+          "runner": "ubuntu-latest",
+          "python": "3.11",
+          "node": null,
+          "fetch-depth": "1",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "python -m pip install -r requirements.txt"
+            },
+            {
+              "run": "python verification/run_scripts.py proofs"
+            }
+          ]
+        },
+        {
+          "id": "verify.yml/proofs/group=tables",
+          "runner": "ubuntu-latest",
+          "python": "3.11",
+          "node": null,
+          "fetch-depth": "1",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "python -m pip install -r requirements.txt"
+            },
+            {
+              "run": "python verification/run_scripts.py tables"
+            }
+          ]
+        },
+        {
+          "id": "verify.yml/proofs/group=search",
+          "runner": "ubuntu-latest",
+          "python": "3.11",
+          "node": null,
+          "fetch-depth": "1",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "python -m pip install -r requirements.txt"
+            },
+            {
+              "run": "python verification/run_scripts.py search"
+            }
+          ]
+        },
+        {
+          "id": "verify.yml/numerics",
+          "runner": "ubuntu-latest",
+          "python": "3.11",
+          "node": null,
+          "fetch-depth": "1",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "python -m pip install -r requirements.txt"
+            },
+            {
+              "run": "python verification/run_scripts.py numerics"
+            }
+          ]
+        },
+        {
+          "id": "verify.yml/text-and-numbers",
+          "runner": "ubuntu-latest",
+          "python": "3.11",
+          "node": null,
+          "fetch-depth": "1",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "python -m pip install -r requirements.txt"
+            },
+            {
+              "run": "python verification/check_text.py"
+            },
+            {
+              "run": "python verification/check_text.py --break"
+            },
+            {
+              "run": "python verification/check_numbers.py"
+            },
+            {
+              "run": "python verification/check_numbers.py --break"
+            },
+            {
+              "run": "python verification/check_copies.py"
+            },
+            {
+              "run": "python verification/check_copies.py --break"
+            }
+          ]
+        },
+        {
+          "id": "verify.yml/paper",
+          "runner": "ubuntu-24.04",
+          "python": "3.11",
+          "node": null,
+          "fetch-depth": "1",
+          "workdir": null,
+          "steps": [
+            {
+              "run": "sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern"
+            },
+            {
+              "run": "python -m pip install -r requirements.txt"
+            },
+            {
+              "run": "python verification/check_copies.py --rebuild"
+            }
+          ]
+        }
+      ],
+      "not_carried": {
+        "checked-intake.yml/test": {
+          "kind": "condition",
+          "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        },
+        "checked-intake.yml/intake": {
+          "kind": "condition",
+          "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        }
+      }
+    },
     "trinity-infinity": {
       "caller": "hub",
       "cross": true,
