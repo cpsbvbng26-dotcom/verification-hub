@@ -19,4 +19,4 @@ jobs:
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    uses: cpsbvbng26-dotcom/verification-hub/.github/workflows/shared-check.yml@a3db5c04f12c7dbc7de782bd2a5651991258db17 # v1
+    uses: cpsbvbng26-dotcom/verification-hub/.github/workflows/shared-check.yml@f8047dbb15ca0837058a3abd40abdbc7ea594a3a # v1
