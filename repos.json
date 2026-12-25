@@ -565,6 +565,10 @@
         "verify.yml/text-and-numbers": {
           "kind": "checkout",
           "why": "checkout が fetch-tags を持つ（タグを読む検査で、写しの checkout では揃わない）"
+        },
+        "verify.yml/lean": {
+          "kind": "step",
+          "why": "手順の working-directory"
         }
       }
     },
@@ -858,6 +862,10 @@
         "live.yml/live": {
           "kind": "network",
           "why": "GitHub の外（配っているサイト）に出る"
+        },
+        "lean.yml/lean": {
+          "kind": "step",
+          "why": "手順の working-directory"
         }
       }
     },
@@ -1184,9 +1192,12 @@
           "runner": "ubuntu-latest",
           "python": null,
           "node": "22",
-          "fetch-depth": "1",
+          "fetch-depth": "0",
           "workdir": null,
           "steps": [
+            {
+              "run": "sudo apt-get install -y -qq --no-install-recommends poppler-utils"
+            },
             {
               "run": "node verification/check.js"
             },
@@ -1230,6 +1241,14 @@
         "indexnow.yml/indexnow": {
           "kind": "expression",
           "why": "出来事か鍵の値を式（${{ }}）で読む"
+        },
+        "lean.yml/lean": {
+          "kind": "step",
+          "why": "手順の working-directory"
+        },
+        "live.yml/live": {
+          "kind": "expression",
+          "why": "式（${{ }}）が残る"
         }
       }
     },
@@ -1367,6 +1386,10 @@
         "checked-intake.yml/intake": {
           "kind": "condition",
           "why": "仕事に if があり、決まった出来事（issue・ラベル・定期など）でだけ動く"
+        },
+        "verify.yml/lean": {
+          "kind": "step",
+          "why": "手順の working-directory"
         }
       }
     },
@@ -1493,6 +1516,15 @@
             },
             {
               "run": "python3 verification/check_games.py"
+            },
+            {
+              "run": "python3 games/g3/check.py"
+            },
+            {
+              "run": "python3 games/g3/check.py --break"
+            },
+            {
+              "run": "python3 games/g3/generate.py --check"
             },
             {
               "run": "python3 verification/check_site.py"
