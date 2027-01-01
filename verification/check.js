@@ -267,7 +267,7 @@ check('道具を同じコミットから読む', (s) => {
 check('リポジトリの名を書かない', (s) => {
   const bad = [];
   const m = manifestOf(s);
-  const names = Object.keys(m.repos || {}).concat([m.owner, m.hub]).filter(Boolean);
+  const names = Object.keys(m.repos || {}).concat(m.readonly || [], [m.owner, m.hub]).filter(Boolean);
   if (names.length < 3) bad.push('目録の名が読めない');
   for (const f of [SHARED, LOCAL].concat(TOOLS)) {
     const t = String(s.text[f] || '').toLowerCase();
@@ -284,7 +284,7 @@ check('目録の形', (s) => {
   let lib;
   try { lib = loadTool(s, 'tools/lib.js'); } catch (e) { return ['tools/lib.js が読めない'];
   }
-  const top = ['_', 'version', 'owner', 'hub', 'entrance', 'common', 'repos'];
+  const top = ['_', 'version', 'owner', 'hub', 'entrance', 'common', 'repos', 'readonly'];
   if (!same(Object.keys(m), top)) bad.push('目録の鍵の並び');
   if (!/^v\d+$/.test(m.version || '')) bad.push('version');
   const ck = ['from', 'python', 'node', 'requirements', 'steps', 'copies', 'mailRules', 'textRules'];
@@ -321,6 +321,15 @@ check('目録の形', (s) => {
     for (const [id, v] of Object.entries(e.not_carried || {})) {
       if (!v || !KINDS.includes(v.kind) || typeof v.why !== 'string' || v.why.length < 8) bad.push(n + '：not_carried ' + id);
       if (ids.has(id)) bad.push(n + '：' + id + ' が jobs と not_carried の両方にある');
+    }
+  }
+  const ro = m.readonly;
+  if (!Array.isArray(ro) || !ro.length) bad.push('readonly が並びでない');
+  else {
+    if (!same(ro, ro.slice().sort()) || new Set(ro).size !== ro.length) bad.push('readonly が名の順でないか、同じ名が二つある');
+    for (const n of ro) {
+      if (typeof n !== 'string' || !lib.NAME.test(n)) bad.push('readonly：名の形 ' + n);
+      else if (Object.prototype.hasOwnProperty.call(m.repos, n) || n === m.owner) bad.push('readonly：' + n + ' が repos の欄と重なる');
     }
   }
   if (!(m.repos[m.entrance] || {}).cross) bad.push('正本を持つリポジトリの cross が true でない');
@@ -371,6 +380,27 @@ check('横断の検査を回す欄', (s) => {
   const want = core.concat([m.hub]).sort();
   const got = Object.keys(m.repos).filter((n) => m.repos[n].cross === true).sort();
   if (!same(got, want)) bad.push('cross が true の欄が、「共通の決めごと」の並びとハブ自身と違う（' + got.filter((x) => !want.includes(x)).concat(want.filter((x) => !got.includes(x))).join('、') + '）');
+  return bad;
+}, true);
+
+/* 2027-01-02。正本を持つリポジトリの横断の検査は、目録に欄の無いリポジトリも読む。ハブが並べないと、
+ * ハブの CI でだけ「所在のファイルが無い」と落ちる（2026-12-02 から一か月、それで赤かった）。
+ * 正本の横断の仕事が checkout するリポジトリが、すべて repos か readonly にあり、readonly に余りが無いことを見る。 */
+check('読むだけの兄弟', (s) => {
+  const bad = [];
+  const m = manifestOf(s);
+  const [wf, job] = String((m.common || {}).from || '').split('/');
+  const eco = (s.repos[m.entrance] || {})['.github/workflows/' + wf];
+  const j = eco ? ((Y(eco).jobs || {})[job] || null) : null;
+  if (!j) return [m.entrance + '：' + (m.common || {}).from + ' が無い'];
+  const prefix = m.owner + '/';
+  const want = [...new Set((j.steps || []).map((x) => (x.with || {}).repository).filter((r) => typeof r === 'string' && r.startsWith(prefix)).map((r) => r.slice(prefix.length)))].sort();
+  const known = Object.keys(m.repos || {}).concat(m.readonly || []);
+  const 足りない = want.filter((n) => !known.includes(n));
+  const 余り = (m.readonly || []).filter((n) => !want.includes(n));
+  if (!want.length) bad.push(m.entrance + '：' + m.common.from + ' が checkout するリポジトリが読めない');
+  if (足りない.length) bad.push('正本の横断の仕事が読むのに、repos にも readonly にも無い：' + 足りない.join('、'));
+  if (余り.length) bad.push('readonly にあるのに、正本の横断の仕事が読まない：' + 余り.join('、'));
   return bad;
 }, true);
 
@@ -870,6 +900,10 @@ brk('道具を同じコミットから読む', '呼んだリポジトリをマ�
 brk('道具を同じコミットから読む', '道具を外へ移さない', edit(SHARED, 'run: mv .shared-check-source "$RUNNER_TEMP/shared-check-source"', 'run: cp -r .shared-check-source "$RUNNER_TEMP/shared-check-source"'));
 brk('リポジトリの名を書かない', 'ワークフローに名を書く', edit(SHARED, '# このファイルと道具には', '# cpsbvbng26-dotcom のこのファイルと道具には'));
 brk('リポジトリの名を書かない', '道具に名を書く', edit('tools/common.js', "'use strict';", "'use strict';\n// solitary-school"));
+brk('目録の形', 'readonly に repos の欄と同じ名を足す', editJSON('repos.json', (m) => { m.readonly = m.readonly.concat(['errata-check']).sort(); }));
+brk('目録の形', 'readonly の順を崩す', editJSON('repos.json', (m) => { m.readonly = m.readonly.slice().reverse(); }));
+brk('読むだけの兄弟', 'readonly から一つ外す', editJSON('repos.json', (m) => { m.readonly = m.readonly.slice(1); }));
+brk('読むだけの兄弟', 'readonly に正本が読まない名を足す', editJSON('repos.json', (m) => { m.readonly = m.readonly.concat(['zz-not-read']).sort(); }));
 brk('目録の形', 'caller を知らない値にする', editJSON('repos.json', (m) => { m.repos['errata-check'].caller = 'maybe'; }));
 brk('目録の形', '仕事に式を入れる', editJSON('repos.json', (m) => { m.repos['solitary-school'].jobs[0].steps[0].run = 'echo ${{ github.event.issue.title }}'; }));
 brk('目録の形', '同じ id の仕事を二つにする', editJSON('repos.json', (m) => { m.repos['naval-gazette-notes'].jobs.push(m.repos['naval-gazette-notes'].jobs[0]); }));

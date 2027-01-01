@@ -9,7 +9,7 @@
   "写し": {
     ".github/ISSUE_TEMPLATE/error-report.yml": "a2ea5cb043c2784103437f1a7a4bb54911313af48d08b7a20987102bc9410dd3",
     ".github/checked-intake/verify.js": "640a886749427c3a92ddde825ad93b9f616541b14c47ca1f49a3adcf3cb1ab8c",
-    ".github/workflows/checked-intake.yml": "66a93337e8a56c3ab35a4045764fe54350b165ba97c0139ce5d9ed6b9f669a5d",
-    ".github/workflows/empty-issue.yml": "8a5ce275946c4e9258d2775be2cccd0ee39d8c54bf16baf97885a1aef4d3b072"
+    ".github/workflows/checked-intake.yml": "828efbb01c68432fb8c0b91b18c29f48298ced626a335b7e72f5b47b60e4f583",
+    ".github/workflows/empty-issue.yml": "d645610a3e6c3dd5133a33f1a9c36d0eab5398f2960623d639b69d6c6e9dcc2b"
   }
 }
