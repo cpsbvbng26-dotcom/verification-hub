@@ -5,7 +5,8 @@
     "not_carried は、写さない仕事と、その理由（kind）である。kind のうち network と common はここで決めたもので、ほかは検査がワークフローから読んで確かめる。",
     "caller は、ハブを呼ぶもの（hub）、ハブを呼ばず同じワークフローの写しで動くもの（self-contained）、ハブ自身（self）のどれか。",
     "cross は、横断の検査（正本を持つリポジトリの check_all.js と check_ecosystem.js）を、そのリポジトリの検査の一部として回すか。true は、正本を持つリポジトリの verification/ecosystem.json の「共通の決めごと」の十と、ハブ自身だけ。false のリポジトリでは、自分の写し・宛先・つながりだけを見る。理由は docs/decisions.md にある。",
-    "pages は、頁の元の Markdown のディレクトリと、組み上がった頁を配るディレクトリの組である。tools/common.js は、元のディレクトリの Markdown のリンクを、配る頁のディレクトリから読む。"
+    "pages は、頁の元の Markdown のディレクトリと、組み上がった頁を配るディレクトリの組である。tools/common.js は、元のディレクトリの Markdown のリンクを、配る頁のディレクトリから読む。",
+    "readonly は、正本を持つリポジトリの横断の検査が読むのに、この目録に欄を持たないリポジトリである。兄弟を並べるとき、読むだけの複製として一緒に並べる。検査も写しの走査もしない。正本の ecosystem.yml が checkout する並びと合うことを、verification/check.js が見る。"
   ],
   "version": "v1",
   "owner": "cpsbvbng26-dotcom",
@@ -1599,5 +1600,17 @@
       ],
       "not_carried": {}
     }
-  }
+  },
+  "readonly": [
+    "boys-school-philosophy",
+    "g3-face-palomar",
+    "golden-window-palomar",
+    "lean-all-papers",
+    "legal-and-governance",
+    "reading-ledger",
+    "site-legal-risk",
+    "social-data-experiments",
+    "submission-templates",
+    "writings"
+  ]
 }

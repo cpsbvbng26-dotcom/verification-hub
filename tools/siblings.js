@@ -2,7 +2,7 @@
  *
  *     node tools/siblings.js <置き場>
  *
- * 呼んだリポジトリのほかの、目録のすべてのリポジトリを <置き場>/<名> に複製する。履歴はすべて取る
+ * 呼んだリポジトリのほかの、目録のすべてのリポジトリ（readonly の並びを含む）を <置き場>/<名> に複製する。履歴はすべて取る
  * （横断の検査が、最初のコミットの日付やマージの本文を git の記録から読むため）。
  * 鍵は使わない。公開のリポジトリを https で読むだけで、git の資格情報の助け手も切る。
  * 写しの置き方では使わない（目録に兄弟が無い）。 */
@@ -34,7 +34,8 @@ function clone(full, dest, ref) {
 
 /* 目録のすべてのリポジトリ（呼んだものを除く）を dir に並べる。 */
 function all(manifest, owner, me, dir) {
-  const names = Object.keys(manifest.repos).filter((n) => n !== me);
+  /* readonly は、横断の検査が読むだけで、目録に欄を持たないリポジトリ。同じく読むだけの複製として並べる。 */
+  const names = Object.keys(manifest.repos).concat(manifest.readonly || []).filter((n) => n !== me);
   for (const n of names) {
     if (!lib.NAME.test(n)) lib.fail('目録の名 ' + n);
     clone(owner + '/' + n, path.join(dir, n));
